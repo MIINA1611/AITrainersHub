@@ -20,7 +20,7 @@ namespace AITrainersHub.Application.PipelineBehavior
             // 1. تنفيذ الـ Command في قاعدة البيانات أولاً
             var response = await next();
 
-            // 2. إذا كان الطلب يطبق واجهة مسح الكاش، امسح المفاتيح المحددة من Redis
+            // 2. إذا كان الطلب يطبق واجهة مسح الكاش، امسح المفاتيح المحددة من الـ distributed cache
             if (request is ICacheInvalidatorCommand invalidatorCommand)
             {
                 foreach (var key in invalidatorCommand.CacheKeys)

@@ -62,6 +62,12 @@ namespace AITrainersHub.Application.Features.Platform.Validators
                 .Must(BeAValidUrl).WithMessage("Referral link is invalid. It must start with http or https.")
                 .When(x => !string.IsNullOrWhiteSpace(x.ReferralLink));
 
+            RuleFor(x => x.JobBoardProvider)
+                .MaximumLength(50).WithMessage("Job board provider must not exceed 50 characters.");
+
+            RuleFor(x => x.JobBoardIdentifier)
+                .MaximumLength(500).WithMessage("Job board identifier must not exceed 500 characters.");
+
             RuleFor(x => x.Status)
                 .Must(status => !status.HasValue || Enum.IsDefined(typeof(PlatformStatus), status.Value))
                 .WithMessage("Platform status is invalid.");

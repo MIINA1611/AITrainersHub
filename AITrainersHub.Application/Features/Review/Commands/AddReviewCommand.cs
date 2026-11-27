@@ -1,3 +1,4 @@
+using AITrainersHub.Application.Features.Admin.Queries;
 using AITrainersHub.Application.Features.Review.DTOs;
 using AITrainersHub.Application.Interfaces;
 using MediatR;
@@ -14,7 +15,7 @@ namespace AITrainersHub.Application.Features.Review.Commands
         public int Rating { get; set; }
         public string Comment { get; set; } = string.Empty;
 
-        public HashSet<string> CacheKeySet { get; } = new();
+        public HashSet<string> CacheKeySet { get; } = new() { nameof(ReadModerationBadgeCountsQuery) };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public AddReviewCommand()

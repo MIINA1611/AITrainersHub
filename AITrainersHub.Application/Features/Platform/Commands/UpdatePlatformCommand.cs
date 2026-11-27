@@ -18,6 +18,8 @@ namespace AITrainersHub.Application.Features.Platform.Commands
         public string? DescriptionEn { get; set; }
         public string? WebsiteUrl { get; set; }
         public string? ReferralLink { get; set; }
+        public string? JobBoardProvider { get; set; }
+        public string? JobBoardIdentifier { get; set; }
         public PlatformStatus? Status { get; set; }
 
         public HashSet<string> CacheKeySet { get; } = new() { nameof(ReadPlatformsQuery) };
@@ -35,7 +37,9 @@ namespace AITrainersHub.Application.Features.Platform.Commands
             string? descriptionEn,
             string? websiteUrl,
             string? referralLink,
-            PlatformStatus? status)
+            PlatformStatus? status,
+            string? jobBoardProvider = null,
+            string? jobBoardIdentifier = null)
         {
             Id = id;
             Name = name;
@@ -45,6 +49,8 @@ namespace AITrainersHub.Application.Features.Platform.Commands
             WebsiteUrl = websiteUrl;
             ReferralLink = referralLink;
             Status = status;
+            JobBoardProvider = jobBoardProvider;
+            JobBoardIdentifier = jobBoardIdentifier;
             CacheKeySet.Add($"{nameof(ReadPlatformByIdQuery)}_{id}");
         }
     }

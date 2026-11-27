@@ -1,8 +1,9 @@
 using AITrainersHub.Infrastructure;
+using AITrainerHub.Middleware;
 using AITrainerHub.Services;
 using huzcodes.Extensions.Exceptions;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using AITrainersHub.Application;
 using FluentValidation;
 
@@ -19,6 +20,13 @@ namespace AITrainerHub
 
             builder.AddDbContext();
             builder.AddIdentity();
+
+            // Revalidate the security stamp frequently so deactivated or locked
+            // accounts are signed out promptly instead of keeping a valid cookie.
+            builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+            {
+                options.ValidationInterval = TimeSpan.FromMinutes(1);
+            });
 
             // All protected routes, including the whole Admin Area, challenge
             // anonymous visitors with the real Identity sign-in page. Accounts
@@ -45,7 +53,20 @@ namespace AITrainerHub
             var app = builder.Build();
 
             await app.Services.InitializeDatabaseAsync();  
-            
+
+            // Baseline security headers applied to every response, including
+            // static files and error pages.
+            app.Use(async (context, next) =>
+            {
+                var headers = context.Response.Headers;
+                headers["X-Content-Type-Options"] = "nosniff";
+                headers["X-Frame-Options"] = "DENY";
+                headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+                headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
+
+                await next();
+            });
+
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Users/Home/Error");
@@ -64,6 +85,8 @@ namespace AITrainerHub
             app.UseStaticFiles();
 
             app.UseRouting();
+
+            app.UseMiddleware<VisitorTrackingMiddleware>();
 
             app.UseAuthentication();
             app.UseAuthorization();

@@ -17,6 +17,9 @@ namespace AITrainersHub.Application.Features.Platform.DTOs
         public string DescriptionEn { get; set; } = string.Empty;
         public string WebsiteUrl { get; set; } = string.Empty;
         public string? ReferralLink { get; set; }
+        public string? JobBoardProvider { get; set; }
+        public string? JobBoardIdentifier { get; set; }
+        public DateTime? LastJobsSyncedAt { get; set; }
         public PlatformStatus Status { get; set; }
         public DateTime CreatedAt { get; set; }
 

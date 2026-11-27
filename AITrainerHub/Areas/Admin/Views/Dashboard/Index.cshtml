@@ -63,3 +63,181 @@
         <span class="admin-stat__hint">Work opportunities waiting for approval</span>
     </a>
 </div>
+
+@{
+    var analytics = Model.Analytics;
+    var trend = analytics.DailyTrend;
+    var maxTrendViews = trend.Count == 0 ? 0 : trend.Max(day => day.TotalPageViews);
+    var maxTrendVisitors = trend.Count == 0 ? 0 : trend.Max(day => day.UniqueVisitorsCount);
+    var peakTrendValue = Math.Max(maxTrendViews, maxTrendVisitors);
+}
+
+<section class="admin-analytics" aria-labelledby="visitorAnalyticsTitle">
+    <div class="admin-section-heading">
+        <div>
+            <h3 id="visitorAnalyticsTitle" class="admin-section-heading__title">Visitor analytics</h3>
+            <p class="admin-section-heading__subtitle">
+                Privacy-safe, cookie-based visitor counts. Only hashed visitor ids are stored.
+            </p>
+        </div>
+        <span class="admin-badge admin-badge--purple">Rolling 30 days</span>
+    </div>
+
+    <div class="admin-grid admin-grid--cards">
+        <div class="admin-stat">
+            <span class="admin-stat__label">Visitors Today</span>
+            <span class="admin-stat__value">@analytics.Today.UniqueVisitorsCount</span>
+            <span class="admin-stat__hint">
+                @analytics.Today.TotalPageViews page view@(analytics.Today.TotalPageViews == 1 ? "" : "s") ·
+                @analytics.Today.TotalJobApplyClicks apply click@(analytics.Today.TotalJobApplyClicks == 1 ? "" : "s")
+            </span>
+        </div>
+
+        <div class="admin-stat">
+            <span class="admin-stat__label">Visitors · 7 Days</span>
+            <span class="admin-stat__value">@analytics.Last7Days.UniqueVisitorsCount</span>
+            <span class="admin-stat__hint">
+                @analytics.Last7Days.TotalPageViews page view@(analytics.Last7Days.TotalPageViews == 1 ? "" : "s") ·
+                @analytics.Last7Days.TotalJobApplyClicks apply click@(analytics.Last7Days.TotalJobApplyClicks == 1 ? "" : "s")
+            </span>
+        </div>
+
+        <div class="admin-stat">
+            <span class="admin-stat__label">Visitors · 30 Days</span>
+            <span class="admin-stat__value">@analytics.Last30Days.UniqueVisitorsCount</span>
+            <span class="admin-stat__hint">
+                @analytics.Last30Days.TotalPageViews page view@(analytics.Last30Days.TotalPageViews == 1 ? "" : "s") ·
+                @analytics.Last30Days.TotalJobApplyClicks apply click@(analytics.Last30Days.TotalJobApplyClicks == 1 ? "" : "s")
+            </span>
+        </div>
+    </div>
+</section>
+
+<div class="admin-grid admin-grid--2 admin-analytics-grid">
+    <div class="admin-card">
+        <div class="admin-card__header">
+            <div>
+                <h3 class="admin-card__title">Top 10 interested jobs</h3>
+                <p class="admin-card__subtitle">Ranked by total apply clicks, then total views.</p>
+            </div>
+            <a asp-area="Admin" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--ghost admin-btn--sm">Manage Jobs</a>
+        </div>
+
+        <div class="admin-table-wrap">
+            <table class="admin-table admin-jobs-table">
+                <colgroup>
+                    <col style="width: 42%" />
+                    <col style="width: 20%" />
+                    <col style="width: 13%" />
+                    <col style="width: 13%" />
+                    <col style="width: 12%" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>Job</th>
+                        <th>Platform</th>
+                        <th>Views</th>
+                        <th>Applies</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (analytics.TopInterestedJobs.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="admin-empty">No job analytics have been recorded yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var job in analytics.TopInterestedJobs)
+                        {
+                            <tr>
+                                <td>
+                                    @if (job.IsActive)
+                                    {
+                                        <a asp-area="Users" asp-controller="Jobs" asp-action="Details" asp-route-id="@job.JobId" class="admin-cell-title admin-link">@job.TitleEn</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-cell-title">@job.TitleEn</span>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(job.TitleAr))
+                                    {
+                                        <span class="admin-cell-sub" dir="rtl">@job.TitleAr</span>
+                                    }
+                                    <span class="admin-cell-sub">@job.CategoryName</span>
+                                </td>
+                                <td>@job.PlatformName</td>
+                                <td>@job.ViewsCount</td>
+                                <td>
+                                    <span>@job.ApplyClicksCount total</span>
+                                    <span class="admin-cell-sub">@job.Last30DaysApplyClicks last 30 days</span>
+                                </td>
+                                <td>
+                                    @if (job.IsActive)
+                                    {
+                                        <span class="admin-badge admin-badge--green">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="admin-badge admin-badge--red">Inactive</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card__header">
+            <div>
+                <h3 class="admin-card__title">Daily traffic trend</h3>
+                <p class="admin-card__subtitle">Unique visitors and page views over the last 30 days.</p>
+            </div>
+            <span class="admin-badge admin-badge--gray">@trend.Count days</span>
+        </div>
+
+        <div class="admin-card__body">
+            @if (trend.Count == 0)
+            {
+                <div class="admin-empty-state">No daily traffic has been recorded yet.</div>
+            }
+            else
+            {
+                <div class="admin-trend" role="img" aria-label="Daily visitor and page-view trend for the last 30 days">
+                    @foreach (var day in trend)
+                    {
+                        var viewsHeight = peakTrendValue == 0
+                            ? 4
+                            : Math.Max(4, (int)Math.Round(day.TotalPageViews * 100d / peakTrendValue));
+                        var visitorsHeight = peakTrendValue == 0
+                            ? 2
+                            : Math.Max(2, (int)Math.Round(day.UniqueVisitorsCount * 100d / peakTrendValue));
+
+                        <div class="admin-trend__item"
+                             title="@day.Date.ToString("yyyy-MM-dd"): @day.TotalPageViews page views, @day.UniqueVisitorsCount unique visitors, @day.TotalJobApplyClicks apply clicks">
+                            <div class="admin-trend__bars">
+                                <span class="admin-trend__bar admin-trend__bar--views" style="height: @viewsHeight%"></span>
+                                <span class="admin-trend__bar admin-trend__bar--visitors" style="height: @visitorsHeight%"></span>
+                            </div>
+                            <span class="admin-trend__label">@day.Date.ToString("MM/dd")</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="admin-trend__legend">
+                    <span class="admin-trend__legend-item">
+                        <span class="admin-trend__swatch admin-trend__swatch--views"></span> Page views
+                    </span>
+                    <span class="admin-trend__legend-item">
+                        <span class="admin-trend__swatch admin-trend__swatch--visitors"></span> Unique visitors
+                    </span>
+                </div>
+            }
+        </div>
+    </div>
+</div>

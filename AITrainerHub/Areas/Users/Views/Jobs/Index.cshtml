@@ -1,0 +1,338 @@
+@model PublicJobsIndexViewModel
+@{
+    ViewData["Title"] = "AI Training Jobs Board";
+
+    var results = Model.Results;
+    var facets = results.Facets;
+    var indexUrl = Url.Action("Index", "Jobs", new { area = "Users" }) ?? "/Users/Jobs";
+    var pageSizes = JobFilterOptions.PageSizes;
+
+    var firstPage = Math.Max(1, results.PageNumber - 2);
+    var lastPage = Math.Min(results.TotalPages, firstPage + 4);
+
+    if (lastPage - firstPage < 4)
+    {
+        firstPage = Math.Max(1, lastPage - 4);
+    }
+
+    var pageQuery = new List<string>();
+
+    void AddQuery(string name, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            pageQuery.Add($"{Uri.EscapeDataString(name)}={Uri.EscapeDataString(value)}");
+        }
+    }
+
+    AddQuery("searchTerm", Model.SearchTerm);
+    AddQuery("platformId", Model.PlatformId?.ToString());
+
+    foreach (var categoryId in Model.CategoryIds)
+    {
+        AddQuery("categoryIds", categoryId.ToString());
+    }
+
+    AddQuery("requiresExperience", Model.RequiresExperience.HasValue
+        ? (Model.RequiresExperience.Value ? "true" : "false")
+        : null);
+    AddQuery("language", Model.Language);
+    AddQuery("minHourlyRate", Model.MinHourlyRate?.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    AddQuery("sortBy", Model.SortBy.ToString());
+    AddQuery("pageSize", Model.PageSize.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    string PageUrl(int page)
+    {
+        var parts = new List<string>(pageQuery)
+        {
+            $"pageNumber={page}"
+        };
+
+        return $"{indexUrl}?{string.Join("&", parts)}";
+    }
+
+    var activeFilterCount =
+        (Model.PlatformId.HasValue ? 1 : 0) +
+        Model.CategoryIds.Count +
+        (Model.RequiresExperience.HasValue ? 1 : 0) +
+        (!string.IsNullOrWhiteSpace(Model.Language) ? 1 : 0) +
+        (Model.MinHourlyRate.HasValue ? 1 : 0) +
+        (!string.IsNullOrWhiteSpace(Model.SearchTerm) ? 1 : 0);
+}
+
+<div class="users-page users-jobs-page">
+    <div class="admin-page-header">
+        <div>
+            <p class="users-hero__eyebrow">Jobs board</p>
+            <h1 class="admin-page-title">Find your next AI training job</h1>
+            <p class="admin-page-subtitle">
+                Browse live roles from verified AI training platforms. Filter by platform, category,
+                pay, language, or experience level and apply directly with the provider.
+            </p>
+        </div>
+
+        <div class="admin-page-actions">
+            <a asp-area="Users" asp-controller="Platforms" asp-action="Index" class="admin-btn admin-btn--ghost">Explore platforms</a>
+        </div>
+    </div>
+
+    <form asp-area="Users" asp-controller="Jobs" asp-action="Index" method="get" class="users-filter-card users-jobs-filter" role="search">
+        <div class="users-filter-grid">
+            <div class="admin-field users-filter-search">
+                <label for="jobSearch" class="admin-label">Search jobs</label>
+                <input id="jobSearch"
+                       name="searchTerm"
+                       type="search"
+                       value="@Model.SearchTerm"
+                       class="admin-input"
+                       placeholder="Job title, skill, or language"
+                       autocomplete="off" />
+            </div>
+
+            <div class="admin-field">
+                <label for="jobPlatform" class="admin-label">Platform</label>
+                <select id="jobPlatform" name="platformId" class="admin-select" data-auto-submit>
+                    <option value="">All platforms (@facets.TotalActiveJobsCount)</option>
+                    @foreach (var platform in facets.PlatformCounts)
+                    {
+                        if (Model.PlatformId == platform.PlatformId)
+                        {
+                            <option value="@platform.PlatformId" selected>@platform.PlatformName (@platform.JobsCount)</option>
+                        }
+                        else
+                        {
+                            <option value="@platform.PlatformId">@platform.PlatformName (@platform.JobsCount)</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="admin-field">
+                <label for="jobExperience" class="admin-label">Experience</label>
+                <select id="jobExperience" name="requiresExperience" class="admin-select" data-auto-submit>
+                    <option value="">Any experience level</option>
+                    @if (Model.RequiresExperience == false)
+                    {
+                        <option value="false" selected>No experience needed (@facets.NoExperienceJobsCount)</option>
+                    }
+                    else
+                    {
+                        <option value="false">No experience needed (@facets.NoExperienceJobsCount)</option>
+                    }
+
+                    @if (Model.RequiresExperience == true)
+                    {
+                        <option value="true" selected>Experience required</option>
+                    }
+                    else
+                    {
+                        <option value="true">Experience required</option>
+                    }
+                </select>
+            </div>
+
+            <div class="admin-field">
+                <label for="jobLanguage" class="admin-label">Language</label>
+                <select id="jobLanguage" name="language" class="admin-select" data-auto-submit>
+                    <option value="">Any language</option>
+                    @foreach (var option in JobFilterOptions.Languages)
+                    {
+                        if (string.Equals(Model.Language, option, StringComparison.OrdinalIgnoreCase))
+                        {
+                            <option value="@option" selected>@option</option>
+                        }
+                        else
+                        {
+                            <option value="@option">@option</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="admin-field">
+                <label for="jobMinRate" class="admin-label">Minimum hourly rate</label>
+                <input id="jobMinRate"
+                       name="minHourlyRate"
+                       type="number"
+                       min="0"
+                       step="1"
+                       value="@Model.MinHourlyRate"
+                       class="admin-input"
+                       placeholder="e.g. 20" />
+            </div>
+
+            <div class="admin-field">
+                <label for="jobSort" class="admin-label">Sort by</label>
+                <select id="jobSort" name="sortBy" class="admin-select" data-auto-submit>
+                    @foreach (var sortOption in Enum.GetValues<JobSortBy>())
+                    {
+                        var sortLabel = sortOption switch
+                        {
+                            JobSortBy.Newest => "Newest first",
+                            JobSortBy.Oldest => "Oldest first",
+                            JobSortBy.MostPopular => "Most popular",
+                            JobSortBy.HighestPay => "Highest pay",
+                            _ => sortOption.ToString()
+                        };
+
+                        if (Model.SortBy == sortOption)
+                        {
+                            <option value="@sortOption" selected>@sortLabel</option>
+                        }
+                        else
+                        {
+                            <option value="@sortOption">@sortLabel</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="admin-field">
+                <label for="jobPageSize" class="admin-label">Jobs per page</label>
+                <select id="jobPageSize" name="pageSize" class="admin-select" data-auto-submit>
+                    @foreach (var size in pageSizes)
+                    {
+                        if (Model.PageSize == size)
+                        {
+                            <option value="@size" selected>@size</option>
+                        }
+                        else
+                        {
+                            <option value="@size">@size</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="users-filter-actions">
+                <button type="submit" class="admin-btn admin-btn--primary">Apply filters</button>
+                @if (activeFilterCount > 0 || Model.PageSize != ReadPublicJobsQuery.DefaultPageSize)
+                {
+                    <a asp-area="Users" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--ghost">Reset filters</a>
+                }
+            </div>
+        </div>
+
+        <div class="users-job-categories">
+            <div class="users-job-categories__head">
+                <span class="admin-label">Categories</span>
+                <span class="admin-muted">@facets.TotalActiveJobsCount active job@(facets.TotalActiveJobsCount == 1 ? "" : "s")</span>
+            </div>
+
+            @if (facets.CategoryCounts.Count == 0)
+            {
+                <p class="admin-muted users-job-categories__empty">No categories have active jobs right now.</p>
+            }
+            else
+            {
+                <div class="users-job-category-list">
+                    @foreach (var category in facets.CategoryCounts)
+                    {
+                        var isChecked = Model.CategoryIds.Contains(category.CategoryId);
+                        <label class="users-check-chip @(isChecked ? "is-selected" : "")">
+                            @if (isChecked)
+                            {
+                                <input type="checkbox" name="categoryIds" value="@category.CategoryId" checked />
+                            }
+                            else
+                            {
+                                <input type="checkbox" name="categoryIds" value="@category.CategoryId" />
+                            }
+                            <span class="users-check-chip__label">@category.CategoryName</span>
+                            <span class="users-check-chip__count">@category.JobsCount</span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+    </form>
+
+    <div class="users-results-head">
+        <span>
+            <span class="admin-badge admin-badge--purple">@facets.TotalActiveJobsCount all active jobs</span>
+            <span class="users-results-head__text">
+                @results.TotalCount matching job@(results.TotalCount == 1 ? "" : "s")
+                @if (activeFilterCount > 0)
+                {
+                    <text> · @activeFilterCount filter@(activeFilterCount == 1 ? "" : "s") applied</text>
+                }
+            </span>
+        </span>
+
+        @if (activeFilterCount > 0)
+        {
+            <a asp-area="Users" asp-controller="Jobs" asp-action="Index" class="users-section__link">Clear all filters</a>
+        }
+    </div>
+
+    @if (results.Items.Count == 0)
+    {
+        <div class="users-empty">
+            <p>No active jobs match the current filters. Try removing a filter or broadening your search.</p>
+            <a asp-area="Users" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--primary admin-btn--sm">Reset filters</a>
+        </div>
+    }
+    else
+    {
+        <div class="users-card-grid users-card-grid--jobs">
+            @foreach (var job in results.Items)
+            {
+                <partial name="_JobCard" model="job" />
+            }
+        </div>
+    }
+
+    @if (results.TotalPages > 1)
+    {
+        <nav class="users-pagination users-jobs-pagination" aria-label="Jobs pagination">
+            <span class="users-pagination__summary">
+                Showing @results.Items.Count of @results.TotalCount jobs · Page @results.PageNumber of @results.TotalPages
+            </span>
+
+            <div class="admin-actions">
+                @if (results.PageNumber > 1)
+                {
+                    <a href="@PageUrl(results.PageNumber - 1)" class="admin-btn admin-btn--ghost admin-btn--sm">Previous</a>
+                }
+                else
+                {
+                    <span class="admin-btn admin-btn--ghost admin-btn--sm is-disabled" aria-disabled="true">Previous</span>
+                }
+
+                @if (firstPage > 1)
+                {
+                    <a href="@PageUrl(1)" class="admin-btn admin-btn--ghost admin-btn--sm">1</a>
+                    @if (firstPage > 2)
+                    {
+                        <span class="users-pagination__ellipsis" aria-hidden="true">…</span>
+                    }
+                }
+
+                @for (var page = firstPage; page <= lastPage; page++)
+                {
+                    <a href="@PageUrl(page)"
+                       class="admin-btn admin-btn--sm @(page == results.PageNumber ? "admin-btn--primary" : "admin-btn--ghost")"
+                       aria-current="@(page == results.PageNumber ? "page" : null)">@(page)</a>
+                }
+
+                @if (lastPage < results.TotalPages)
+                {
+                    @if (lastPage < results.TotalPages - 1)
+                    {
+                        <span class="users-pagination__ellipsis" aria-hidden="true">…</span>
+                    }
+                    <a href="@PageUrl(results.TotalPages)" class="admin-btn admin-btn--ghost admin-btn--sm">@results.TotalPages</a>
+                }
+
+                @if (results.PageNumber < results.TotalPages)
+                {
+                    <a href="@PageUrl(results.PageNumber + 1)" class="admin-btn admin-btn--ghost admin-btn--sm">Next</a>
+                }
+                else
+                {
+                    <span class="admin-btn admin-btn--ghost admin-btn--sm is-disabled" aria-disabled="true">Next</span>
+                }
+            </div>
+        </nav>
+    }
+</div>

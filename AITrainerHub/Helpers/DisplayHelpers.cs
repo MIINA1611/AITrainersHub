@@ -100,5 +100,36 @@ namespace AITrainerHub.Presentation
 
         public static string Date(DateTime value) =>
             value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        /// <summary>
+        /// Splits a comma/semicolon/pipe separated tag list into distinct,
+        /// trimmed values while preserving the author's original ordering.
+        /// </summary>
+        public static IReadOnlyList<string> SplitTags(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return Array.Empty<string>();
+            }
+
+            return value
+                .Split(
+                    new[] { ',', ';', '|', '\r', '\n' },
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        public static string PayLabel(string? payRange, decimal? maxHourlyRate)
+        {
+            if (!string.IsNullOrWhiteSpace(payRange))
+            {
+                return payRange.Trim();
+            }
+
+            return maxHourlyRate.HasValue && maxHourlyRate.Value > 0
+                ? $"${maxHourlyRate.Value.ToString("0.##", CultureInfo.InvariantCulture)} / hour"
+                : "Pay not specified";
+        }
     }
 }

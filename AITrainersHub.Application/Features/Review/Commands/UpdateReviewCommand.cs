@@ -1,3 +1,4 @@
+using AITrainersHub.Application.Features.Admin.Queries;
 using AITrainersHub.Application.Features.Review.DTOs;
 using AITrainersHub.Application.Features.Review.Queries;
 using AITrainersHub.Application.Interfaces;
@@ -16,7 +17,7 @@ namespace AITrainersHub.Application.Features.Review.Commands
         public string? Comment { get; set; }
         public bool? IsApproved { get; set; }
 
-        public HashSet<string> CacheKeySet { get; } = new();
+        public HashSet<string> CacheKeySet { get; } = new() { nameof(ReadModerationBadgeCountsQuery) };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public UpdateReviewCommand()

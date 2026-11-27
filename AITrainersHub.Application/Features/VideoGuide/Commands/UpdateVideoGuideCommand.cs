@@ -1,3 +1,4 @@
+using AITrainersHub.Application.Features.Admin.Queries;
 using AITrainersHub.Application.Features.VideoGuide.DTOs;
 using AITrainersHub.Application.Features.VideoGuide.Queries;
 using AITrainersHub.Application.Interfaces;
@@ -20,7 +21,7 @@ namespace AITrainersHub.Application.Features.VideoGuide.Commands
         public DateTime? PublishedAt { get; set; }
         public bool? IsApproved { get; set; }
 
-        public HashSet<string> CacheKeySet { get; } = new();
+        public HashSet<string> CacheKeySet { get; } = new() { nameof(ReadModerationBadgeCountsQuery) };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public UpdateVideoGuideCommand()

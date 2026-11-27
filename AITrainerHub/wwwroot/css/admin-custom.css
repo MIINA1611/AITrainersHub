@@ -907,3 +907,260 @@ body {
         text-align: center;
     }
 }
+
+/* --------------------------------------------------------------------------
+   Jobs and site analytics
+   -------------------------------------------------------------------------- */
+
+.admin-results-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.35rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+    color: var(--admin-muted);
+    font-size: 0.8rem;
+}
+
+.admin-results-summary strong {
+    color: #ffffff;
+}
+
+.admin-job-toolbar {
+    flex-wrap: wrap;
+}
+
+.admin-job-toolbar .admin-input--search {
+    flex: 1 1 16rem;
+}
+
+.admin-jobs-table td {
+    vertical-align: top;
+}
+
+.admin-job-form-card {
+    max-width: 70rem;
+}
+
+.admin-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-job-flags {
+    align-items: center;
+    margin: 0.25rem 0;
+}
+
+.admin-textarea--sm {
+    min-height: 64px;
+}
+
+.admin-textarea--tall {
+    min-height: 170px;
+}
+
+.admin-job-sync-note {
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+}
+
+.admin-sync-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.admin-sync-panel__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.75rem;
+    flex: 1 1 30rem;
+}
+
+.admin-sync-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 0.7rem;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.admin-sync-fact__label {
+    color: var(--admin-muted-soft);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.admin-sync-fact__value {
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.admin-sync-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-sync-panel__hint {
+    margin: 1rem 0 0;
+    line-height: 1.6;
+}
+
+.admin-analytics {
+    margin-top: 2rem;
+}
+
+.admin-section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+}
+
+.admin-section-heading__title {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 750;
+}
+
+.admin-section-heading__subtitle {
+    margin: 0.25rem 0 0;
+    color: var(--admin-muted);
+    font-size: 0.8rem;
+    line-height: 1.55;
+}
+
+.admin-analytics-grid {
+    margin-top: 1rem;
+    align-items: start;
+}
+
+.admin-trend {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.15rem;
+    min-height: 12rem;
+    padding-top: 0.5rem;
+}
+
+.admin-trend__item {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.admin-trend__bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    height: 10.5rem;
+}
+
+.admin-trend__bar {
+    width: 42%;
+    min-height: 2px;
+    border-radius: 0.18rem 0.18rem 0 0;
+    transition: filter 0.16s ease;
+}
+
+.admin-trend__bar--views {
+    background: linear-gradient(180deg, rgba(168, 85, 247, 0.95), rgba(124, 58, 237, 0.35));
+}
+
+.admin-trend__bar--visitors {
+    background: linear-gradient(180deg, rgba(74, 222, 128, 0.8), rgba(34, 197, 94, 0.2));
+}
+
+.admin-trend__item:hover .admin-trend__bar {
+    filter: brightness(1.2);
+}
+
+.admin-trend__label {
+    display: none;
+    color: var(--admin-muted-soft);
+    font-size: 0.55rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.admin-trend__item:nth-child(5n + 1) .admin-trend__label,
+.admin-trend__item:last-child .admin-trend__label {
+    display: block;
+}
+
+.admin-trend__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 0.75rem;
+    color: var(--admin-muted);
+    font-size: 0.72rem;
+}
+
+.admin-trend__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.admin-trend__swatch {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 0.18rem;
+}
+
+.admin-trend__swatch--views {
+    background: #a855f7;
+}
+
+.admin-trend__swatch--visitors {
+    background: #4ade80;
+}
+
+@media (max-width: 900px) {
+    .admin-analytics-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .admin-grid--4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-sync-panel {
+        align-items: stretch;
+    }
+
+    .admin-sync-panel__actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-sync-panel__actions .admin-btn {
+        width: 100%;
+    }
+}

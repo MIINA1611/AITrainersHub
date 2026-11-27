@@ -1,4 +1,5 @@
 ﻿using AITrainerHub.ViewModels;
+using AITrainersHub.Application.Features.Analytics.Queries;
 using AITrainersHub.Application.Features.Platform.Queries;
 using AITrainersHub.Application.Features.PlatformSuggestion.Queries;
 using AITrainersHub.Application.Features.Review.Queries;
@@ -51,6 +52,10 @@ namespace AITrainerHub.Area.Admin.Controllers
 
             var leaders = await _userManager.GetUsersInRoleAsync(AITrainersHub.Domain.Enums.Helpers.LeaderRole);
 
+            var analytics = await _mediator.Send(
+                new ReadSiteAnalyticsDashboardQuery(30),
+                cancellationToken);
+
             var model = new DashboardViewModel
             {
                 PendingSuggestions = suggestions.Count,
@@ -58,7 +63,8 @@ namespace AITrainerHub.Area.Admin.Controllers
                 PendingReviews = reviews.Count,
                 PendingOpportunities = opportunities.Count,
                 TotalLeaders = leaders.Count,
-                TotalLivePlatforms = platforms.Count(platform => platform.Status == PlatformStatus.Open)
+                TotalLivePlatforms = platforms.Count(platform => platform.Status == PlatformStatus.Open),
+                Analytics = analytics
             };
 
             ViewData["Title"] = "Admin Overview";

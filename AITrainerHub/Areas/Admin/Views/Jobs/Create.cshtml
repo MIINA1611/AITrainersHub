@@ -1,0 +1,32 @@
+@model AdminJobFormViewModel
+@{
+    ViewData["Title"] = "Add Job";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Add Job</h2>
+        <p class="admin-page-subtitle">
+            Create a manual job posting. Use the platform and category lists to keep public filters accurate.
+        </p>
+    </div>
+
+    <div class="admin-page-actions">
+        <a asp-area="Admin" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--ghost">Back to Jobs</a>
+    </div>
+</div>
+
+<div class="admin-card admin-job-form-card">
+    <div class="admin-card__body">
+        <form asp-area="Admin" asp-controller="Jobs" asp-action="Create" method="post" asp-antiforgery="true" class="admin-form" data-submit-once>
+            <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+            <partial name="_JobFormFields" model="Model" />
+
+            <div class="admin-actions">
+                <button type="submit" class="admin-btn admin-btn--primary">Create Job</button>
+                <a asp-area="Admin" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

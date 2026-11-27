@@ -18,6 +18,9 @@ namespace AITrainersHub.Application.Interfaces
         DbSet<Review> Reviews { get; }
         DbSet<VideoGuide> VideoGuides { get; }
         DbSet<WorkOpportunity> WorkOpportunities { get; }
+        DbSet<Job> Jobs { get; }
+        DbSet<DailySiteStat> DailySiteStats { get; }
+        DbSet<VisitorActivityLog> VisitorActivityLogs { get; }
         DbSet<ApplicationUser> Users { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);

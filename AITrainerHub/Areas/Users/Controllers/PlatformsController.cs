@@ -4,6 +4,7 @@ using AITrainerHub.Request_Models.Public;
 using AITrainerHub.ViewModels;
 using AITrainersHub.Application.Features.Categories.Queries;
 using AITrainersHub.Application.Features.Country.Queries;
+using AITrainersHub.Application.Features.Jobs.Queries;
 using AITrainersHub.Application.Features.PaymentMethod.Queries;
 using AITrainersHub.Application.Features.Platform.DTOs;
 using AITrainersHub.Application.Features.Platform.Queries;
@@ -82,7 +83,17 @@ namespace AITrainerHub.Areas.Users.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details(string id, CancellationToken cancellationToken)
+        public async Task<IActionResult> Details(
+            string id,
+            string? jobSearch,
+            Guid? jobCategoryId,
+            bool? requiresExperience,
+            string? language,
+            decimal? minHourlyRate,
+            JobSortBy jobSortBy = JobSortBy.Newest,
+            int jobPage = 1,
+            int jobPageSize = 6,
+            CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(id))
             {
@@ -108,7 +119,49 @@ namespace AITrainerHub.Areas.Users.Controllers
                 new ReadWorkOpportunitiesQuery(null, true, true),
                 cancellationToken);
 
-            ViewData["Title"] = $"{platform.Name} — Platform Details";
+            jobSearch = string.IsNullOrWhiteSpace(jobSearch) ? null : jobSearch.Trim();
+            language = string.IsNullOrWhiteSpace(language) ? null : language.Trim();
+
+            if (minHourlyRate.HasValue && minHourlyRate.Value < 0)
+            {
+                minHourlyRate = null;
+            }
+
+            if (jobPage < 1)
+            {
+                jobPage = 1;
+            }
+
+            if (jobPageSize < 1)
+            {
+                jobPageSize = 6;
+            }
+            else if (jobPageSize > 24)
+            {
+                jobPageSize = 24;
+            }
+
+            var jobsQuery = new ReadPublicJobsQuery(
+                jobSearch,
+                platform.Id,
+                jobCategoryId.HasValue ? new List<Guid> { jobCategoryId.Value } : null,
+                requiresExperience,
+                language,
+                minHourlyRate,
+                jobSortBy,
+                jobPage,
+                jobPageSize);
+
+            var jobs = await _mediator.Send(jobsQuery, cancellationToken);
+
+            if (jobs.TotalPages > 0 && jobPage > jobs.TotalPages)
+            {
+                jobsQuery.PageNumber = jobs.TotalPages;
+                jobPage = jobs.TotalPages;
+                jobs = await _mediator.Send(jobsQuery, cancellationToken);
+            }
+
+            ViewData["Title"] = $"{platform.Name} - Platform Details";
 
             return View(new PlatformDetailsViewModel
             {
@@ -121,7 +174,16 @@ namespace AITrainerHub.Areas.Users.Controllers
                 {
                     PlatformId = platform.Id,
                     Rating = 5
-                }
+                },
+                Jobs = jobs,
+                JobSearch = jobSearch,
+                JobCategoryId = jobCategoryId,
+                RequiresExperience = requiresExperience,
+                Language = language,
+                MinHourlyRate = minHourlyRate,
+                JobSortBy = jobSortBy,
+                JobPage = jobPage,
+                JobPageSize = jobPageSize
             });
         }
 

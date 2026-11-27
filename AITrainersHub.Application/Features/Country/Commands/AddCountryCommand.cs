@@ -1,5 +1,6 @@
 using AITrainersHub.Application.Features.Country.DTOs;
 using AITrainersHub.Application.Features.Country.Queries;
+using AITrainersHub.Application.Features.Platform.Queries;
 using AITrainersHub.Application.Interfaces;
 using MediatR;
 
@@ -14,7 +15,11 @@ namespace AITrainersHub.Application.Features.Country.Commands
         public string NameEn { get; set; } = string.Empty;
         public string IsoCode { get; set; } = string.Empty;
 
-        public HashSet<string> CacheKeySet { get; } = new() { nameof(ReadCountriesQuery) };
+        public HashSet<string> CacheKeySet { get; } = new()
+        {
+            nameof(ReadCountriesQuery),
+            nameof(ReadPlatformsQuery)
+        };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public AddCountryCommand()

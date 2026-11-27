@@ -68,6 +68,28 @@
                     </div>
                 </div>
 
+                <div class="admin-grid admin-grid--2">
+                    <div class="admin-field">
+                        <label asp-for="Form.JobBoardProvider" class="admin-label">Job-board provider (optional)</label>
+                        <select asp-for="Form.JobBoardProvider" class="admin-select">
+                            <option value="">No automatic job sync</option>
+                            @foreach (var provider in JobFilterOptions.SourceProviders)
+                            {
+                                <option value="@provider">@provider</option>
+                            }
+                        </select>
+                        <span class="admin-help">Choose the provider used to import jobs from this platform.</span>
+                        <span asp-validation-for="Form.JobBoardProvider" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="admin-field">
+                        <label asp-for="Form.JobBoardIdentifier" class="admin-label">Job-board identifier (optional)</label>
+                        <input asp-for="Form.JobBoardIdentifier" class="admin-input admin-ltr" placeholder="Board slug or jobs URL" autocomplete="off" />
+                        <span class="admin-help">The slug or URL the scraper should read for this provider.</span>
+                        <span asp-validation-for="Form.JobBoardIdentifier" class="field-validation-error"></span>
+                    </div>
+                </div>
+
                 <div class="admin-field" style="max-width: 16rem;">
                     <label asp-for="Form.Status" class="admin-label">Status</label>
                     <select asp-for="Form.Status" asp-items="Html.GetEnumSelectList<PlatformStatus>()" class="admin-select"></select>
@@ -91,6 +113,68 @@
                     <a asp-area="Admin" asp-controller="Platform" asp-action="Index" class="admin-btn admin-btn--ghost">Cancel</a>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card__header">
+            <div>
+                <h3 class="admin-card__title">Job Board Synchronization</h3>
+                <p class="admin-card__subtitle">Automatically import and refresh this platform's live job postings.</p>
+            </div>
+            @if (string.IsNullOrWhiteSpace(Model.Form.JobBoardProvider) || string.IsNullOrWhiteSpace(Model.Form.JobBoardIdentifier))
+            {
+                <span class="admin-badge admin-badge--amber">Not configured</span>
+            }
+            else
+            {
+                <span class="admin-badge admin-badge--green">Configured</span>
+            }
+        </div>
+
+        <div class="admin-card__body">
+            <div class="admin-sync-panel">
+                <div class="admin-sync-panel__facts">
+                    <div class="admin-sync-fact">
+                        <span class="admin-sync-fact__label">Provider</span>
+                        <span class="admin-sync-fact__value">@(string.IsNullOrWhiteSpace(Model.Form.JobBoardProvider) ? "Manual only" : Model.Form.JobBoardProvider)</span>
+                    </div>
+                    <div class="admin-sync-fact">
+                        <span class="admin-sync-fact__label">Identifier</span>
+                        <span class="admin-sync-fact__value admin-ltr">@(string.IsNullOrWhiteSpace(Model.Form.JobBoardIdentifier) ? "—" : Model.Form.JobBoardIdentifier)</span>
+                    </div>
+                    <div class="admin-sync-fact">
+                        <span class="admin-sync-fact__label">Last synchronized</span>
+                        <span class="admin-sync-fact__value">
+                            @if (Model.Details.LastJobsSyncedAt.HasValue)
+                            {
+                                @Model.Details.LastJobsSyncedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                            }
+                            else
+                            {
+                                <span class="admin-muted">Never</span>
+                            }
+                        </span>
+                    </div>
+                </div>
+
+                <div class="admin-sync-panel__actions">
+                    <form asp-area="Admin" asp-controller="Platform" asp-action="SyncJobs" asp-route-id="@Model.Form.Id" method="post" asp-antiforgery="true" data-confirm="Synchronize jobs for this platform now? Existing synced jobs may be updated or deactivated.">
+                        <button type="submit"
+                                class="admin-btn admin-btn--primary"
+                                disabled="@(string.IsNullOrWhiteSpace(Model.Form.JobBoardProvider) || string.IsNullOrWhiteSpace(Model.Form.JobBoardIdentifier))">
+                            Sync Platform Jobs Now
+                        </button>
+                    </form>
+                    <a asp-area="Users" asp-controller="Jobs" asp-action="Index" asp-route-platformId="@Model.Form.Id" class="admin-btn admin-btn--ghost">View Platform Jobs</a>
+                </div>
+            </div>
+
+            <p class="admin-help admin-sync-panel__hint">
+                Synchronization inserts new postings, updates jobs that share an external id, and deactivates
+                external jobs that are no longer returned by the provider. Manually created jobs are left untouched.
+                An empty provider response is treated as a failure, so existing jobs are never mass-deactivated.
+            </p>
         </div>
     </div>
 

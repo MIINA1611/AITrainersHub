@@ -30,6 +30,14 @@ namespace AITrainersHub.Infrastructure.Persistence.Configurations
             builder.Property(p => p.ReferralLink)
                 .HasMaxLength(300);
 
+            builder.Property(p => p.JobBoardProvider)
+                .HasMaxLength(50);
+
+            builder.Property(p => p.JobBoardIdentifier)
+                .HasMaxLength(500);
+
+            builder.Property(p => p.LastJobsSyncedAt);
+
             // بيتخزن كنص ("Open", "Soon", "Closed") بدل رقم، عشان يبقى واضح لو بصيت على الداتابيز مباشرة
             builder.Property(p => p.Status)
                 .HasConversion<string>()
@@ -40,6 +48,11 @@ namespace AITrainersHub.Infrastructure.Persistence.Configurations
                 .IsRequired();
 
             builder.HasIndex(p => p.Name);
+
+            builder.HasMany(p => p.Jobs)
+                .WithOne(j => j.Platform)
+                .HasForeignKey(j => j.PlatformId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

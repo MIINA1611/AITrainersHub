@@ -1,3 +1,5 @@
+using AITrainersHub.Application.Features.Analytics.DTOs;
+
 namespace AITrainerHub.ViewModels
 {
     /// <summary>
@@ -11,6 +13,8 @@ namespace AITrainerHub.ViewModels
         public int TotalLeaders { get; set; }
         public int TotalLivePlatforms { get; set; }
         public int PendingOpportunities { get; set; }
+
+        public SiteAnalyticsDashboardDto Analytics { get; set; } = new();
 
         public int TotalPending =>
             PendingSuggestions + PendingVideoGuides + PendingReviews + PendingOpportunities;

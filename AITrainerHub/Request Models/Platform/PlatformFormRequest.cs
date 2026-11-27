@@ -36,6 +36,12 @@ namespace AITrainerHub.Request_Models
         [Url(ErrorMessage = "Referral link must be a valid absolute URL.")]
         public string? ReferralLink { get; set; }
 
+        [StringLength(50, ErrorMessage = "Job board provider must not exceed 50 characters.")]
+        public string? JobBoardProvider { get; set; }
+
+        [StringLength(500, ErrorMessage = "Job board identifier must not exceed 500 characters.")]
+        public string? JobBoardIdentifier { get; set; }
+
         [Required(ErrorMessage = "Platform status is required.")]
         public PlatformStatus Status { get; set; } = PlatformStatus.Open;
     }

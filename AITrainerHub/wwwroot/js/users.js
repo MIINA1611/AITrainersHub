@@ -251,6 +251,68 @@
     });
 
     /* ----------------------------------------------------------------------
+       Collapsible long job descriptions
+       ---------------------------------------------------------------------- */
+
+    function setupDescriptionCollapse() {
+        document.querySelectorAll("[data-description-collapse]").forEach(function (wrap) {
+            var content = wrap.querySelector("[data-description-content]");
+            var toggle = wrap.querySelector("[data-description-toggle]");
+
+            if (!content || !toggle) {
+                return;
+            }
+
+            var collapsedHeight = parseInt(wrap.getAttribute("data-collapsed-height"), 10);
+
+            if (!collapsedHeight || collapsedHeight < 120) {
+                collapsedHeight = 420;
+            }
+
+            function refresh() {
+                var needsToggle = content.scrollHeight > collapsedHeight + 24;
+
+                if (!needsToggle) {
+                    wrap.classList.remove("is-collapsed");
+                    toggle.hidden = true;
+                    toggle.setAttribute("aria-expanded", "false");
+                    toggle.textContent = "Show full description";
+                    return;
+                }
+
+                toggle.hidden = false;
+
+                if (!wrap.hasAttribute("data-description-initialized")) {
+                    wrap.classList.add("is-collapsed");
+                    toggle.setAttribute("aria-expanded", "false");
+                    toggle.textContent = "Show full description";
+                    wrap.setAttribute("data-description-initialized", "true");
+                }
+            }
+
+            toggle.addEventListener("click", function () {
+                var collapsed = wrap.classList.toggle("is-collapsed");
+                toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+                toggle.textContent = collapsed ? "Show full description" : "Show less";
+            });
+
+            refresh();
+
+            var resizeTimer = null;
+
+            window.addEventListener("resize", function () {
+                if (resizeTimer) {
+                    window.clearTimeout(resizeTimer);
+                }
+
+                resizeTimer = window.setTimeout(refresh, 150);
+            });
+        });
+    }
+
+    setupDescriptionCollapse();
+
+    /* ----------------------------------------------------------------------
        Server-side toast
        ---------------------------------------------------------------------- */
 

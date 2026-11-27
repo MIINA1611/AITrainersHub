@@ -1,0 +1,36 @@
+@model AdminJobFormViewModel
+@{
+    ViewData["Title"] = "Edit Job";
+}
+
+<div class="admin-page-header">
+    <div>
+        <h2 class="admin-page-title">Edit Job</h2>
+        <p class="admin-page-subtitle">
+            Correct the job details, change its visibility, or keep synced metadata intact.
+        </p>
+    </div>
+
+    <div class="admin-page-actions">
+        <a asp-area="Admin" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--ghost">Back to Jobs</a>
+        @if (Model.Form.IsActive)
+        {
+            <a asp-area="Users" asp-controller="Jobs" asp-action="Details" asp-route-id="@Model.Form.Id" class="admin-btn admin-btn--ghost">View Public Page</a>
+        }
+    </div>
+</div>
+
+<div class="admin-card admin-job-form-card">
+    <div class="admin-card__body">
+        <form asp-area="Admin" asp-controller="Jobs" asp-action="Edit" asp-route-id="@Model.Form.Id" method="post" asp-antiforgery="true" class="admin-form" data-submit-once>
+            <div asp-validation-summary="All" class="validation-summary-errors"></div>
+
+            <partial name="_JobFormFields" model="Model" />
+
+            <div class="admin-actions">
+                <button type="submit" class="admin-btn admin-btn--primary">Save Changes</button>
+                <a asp-area="Admin" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

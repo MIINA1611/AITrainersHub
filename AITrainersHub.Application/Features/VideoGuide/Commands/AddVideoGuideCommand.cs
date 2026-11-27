@@ -1,3 +1,4 @@
+using AITrainersHub.Application.Features.Admin.Queries;
 using AITrainersHub.Application.Features.VideoGuide.DTOs;
 using AITrainersHub.Application.Interfaces;
 using AITrainersHub.Domain.Enums;
@@ -24,7 +25,7 @@ namespace AITrainersHub.Application.Features.VideoGuide.Commands
         /// </summary>
         public bool IsApproved { get; set; } = true;
 
-        public HashSet<string> CacheKeySet { get; } = new();
+        public HashSet<string> CacheKeySet { get; } = new() { nameof(ReadModerationBadgeCountsQuery) };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public AddVideoGuideCommand()

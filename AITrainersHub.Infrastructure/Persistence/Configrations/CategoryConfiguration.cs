@@ -19,6 +19,11 @@ namespace AITrainersHub.Infrastructure.Persistence.Configurations
                 .HasMaxLength(500);
 
             builder.HasIndex(c => c.Name).IsUnique();
+
+            builder.HasMany(c => c.Jobs)
+                .WithOne(j => j.Category)
+                .HasForeignKey(j => j.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

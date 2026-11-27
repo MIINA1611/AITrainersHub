@@ -1,3 +1,4 @@
+using AITrainersHub.Application.Features.Admin.Queries;
 using AITrainersHub.Application.Features.PlatformSuggestion.DTOs;
 using AITrainersHub.Application.Features.PlatformSuggestion.Queries;
 using AITrainersHub.Application.Interfaces;
@@ -21,7 +22,8 @@ namespace AITrainersHub.Application.Features.PlatformSuggestion.Commands
         {
             nameof(ReadPlatformSuggestionsQuery),
             $"{nameof(ReadPlatformSuggestionsQuery)}_reviewed",
-            $"{nameof(ReadPlatformSuggestionsQuery)}_pending"
+            $"{nameof(ReadPlatformSuggestionsQuery)}_pending",
+            nameof(ReadModerationBadgeCountsQuery)
         };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 

@@ -19,6 +19,7 @@ using AITrainersHub.Application.Features.Review.Commands;
 using AITrainersHub.Application.Features.Review.Queries;
 using AITrainersHub.Application.Features.VideoGuide.Commands;
 using AITrainersHub.Application.Features.VideoGuide.Queries;
+using AITrainersHub.Application.Interfaces;
 using AITrainersHub.Domain.Enums;
 using FluentValidation;
 using huzcodes.Extensions.Exceptions;
@@ -33,10 +34,14 @@ namespace AITrainerHub.Area.Admin.Controllers
         private const int PageSize = 10;
 
         private readonly IMediator _mediator;
+        private readonly IPlatformJobSyncService _platformJobSyncService;
 
-        public PlatformController(IMediator mediator)
+        public PlatformController(
+            IMediator mediator,
+            IPlatformJobSyncService platformJobSyncService)
         {
             _mediator = mediator;
+            _platformJobSyncService = platformJobSyncService;
         }
 
         [HttpGet]
@@ -105,6 +110,9 @@ namespace AITrainerHub.Area.Admin.Controllers
                     Slug = platform.Slug,
                     Status = platform.Status,
                     Categories = string.Join(", ", categories.Select(category => category.Name)),
+                    JobBoardProvider = platform.JobBoardProvider,
+                    JobBoardIdentifier = platform.JobBoardIdentifier,
+                    LastJobsSyncedAt = platform.LastJobsSyncedAt,
                     CreatedAt = platform.CreatedAt
                 });
             }
@@ -151,6 +159,8 @@ namespace AITrainerHub.Area.Admin.Controllers
                         DescriptionEn = request.DescriptionEn.Trim(),
                         WebsiteUrl = request.WebsiteUrl.Trim(),
                         ReferralLink = NormalizeOptional(request.ReferralLink),
+                        JobBoardProvider = NormalizeOptional(request.JobBoardProvider),
+                        JobBoardIdentifier = NormalizeOptional(request.JobBoardIdentifier),
                         Status = request.Status
                     },
                     cancellationToken);
@@ -224,6 +234,8 @@ namespace AITrainerHub.Area.Admin.Controllers
                         // Empty string clears the optional value because the entity
                         // update method only keeps the previous value for null.
                         ReferralLink = NormalizeOptional(form.ReferralLink) ?? string.Empty,
+                        JobBoardProvider = NormalizeOptional(form.JobBoardProvider) ?? string.Empty,
+                        JobBoardIdentifier = NormalizeOptional(form.JobBoardIdentifier) ?? string.Empty,
                         Status = form.Status
                     },
                     cancellationToken);
@@ -301,6 +313,35 @@ namespace AITrainerHub.Area.Admin.Controllers
             }
 
             return RedirectBack(returnUrl);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SyncJobs(Guid id, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var result = await _platformJobSyncService.SyncPlatformAsync(id, cancellationToken);
+
+                if (result is null)
+                {
+                    TempData["Error"] =
+                        "No jobs were synchronized. The platform may not have a valid provider/identifier configured, " +
+                        "the provider returned no usable jobs, or the sync failed. Existing jobs were left unchanged.";
+                }
+                else
+                {
+                    TempData["Success"] =
+                        $"Job synchronization completed: {result.AddedCount} added, " +
+                        $"{result.UpdatedCount} updated, {result.DeactivatedCount} deactivated.";
+                }
+            }
+            catch (Exception exception)
+            {
+                TempData["Error"] = $"Job synchronization failed: {exception.Message}";
+            }
+
+            return RedirectToAction(nameof(Edit), new { id });
         }
 
         [HttpPost]
@@ -785,6 +826,8 @@ namespace AITrainerHub.Area.Admin.Controllers
                     DescriptionEn = details.DescriptionEn,
                     WebsiteUrl = details.WebsiteUrl,
                     ReferralLink = details.ReferralLink,
+                    JobBoardProvider = details.JobBoardProvider,
+                    JobBoardIdentifier = details.JobBoardIdentifier,
                     Status = details.Status
                 },
                 Details = details,

@@ -153,9 +153,18 @@
         else
         {
             <div class="users-card-grid">
-                @foreach (var platform in directory.Platforms)
+                @{
+                    var platforms = directory.Platforms;
+                    var betweenCardsIndex = platforms.Count > 3 ? 2 : platforms.Count - 1;
+                }
+                @for (var index = 0; index < platforms.Count; index++)
                 {
-                    <partial name="_PlatformCard" model="platform" />
+                    <partial name="_PlatformCard" model="platforms[index]" />
+
+                    if (index == betweenCardsIndex)
+                    {
+                        <vc:advertisement-slot position="BetweenCards"></vc:advertisement-slot>
+                    }
                 }
             </div>
         }

@@ -20,6 +20,7 @@ namespace AITrainersHub.Application.Features.Platform.Handlers.QueriesHandlers
         {
             var platform = await context.Platforms
                 .AsNoTracking()
+                .AsSplitQuery()
                 .Where(p => p.Slug == request.Slug)
                 .Select(PlatformDetailsProjection.Details)
                 .FirstOrDefaultAsync(cancellationToken);

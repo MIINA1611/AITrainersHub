@@ -1,4 +1,5 @@
 using AITrainersHub.Application.Features.Country.Queries;
+using AITrainersHub.Application.Features.Platform.Queries;
 using AITrainersHub.Application.Interfaces;
 using MediatR;
 
@@ -11,7 +12,11 @@ namespace AITrainersHub.Application.Features.Country.Commands
     {
         public Guid Id { get; set; }
 
-        public HashSet<string> CacheKeySet { get; } = new() { nameof(ReadCountriesQuery) };
+        public HashSet<string> CacheKeySet { get; } = new()
+        {
+            nameof(ReadCountriesQuery),
+            nameof(ReadPlatformsQuery)
+        };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public DeleteCountryCommand()

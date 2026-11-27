@@ -7,6 +7,7 @@
     var isDashboardActive = IsActive("Dashboard");
     var isModerationActive = IsActive("Moderation");
     var isPlatformsActive = IsActive("Platform");
+    var isJobsActive = IsActive("Jobs");
     var isReferenceActive = IsActive("Categories", "ReferenceData");
     var isAdvertisementsActive = IsActive("Advertisements");
     var isLeadersActive = IsActive("Leaders");
@@ -62,6 +63,14 @@
                 <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
             </svg>
             Platforms
+        </a>
+
+        <a asp-area="Admin" asp-controller="Jobs" asp-action="Index" class="@LinkClass(isJobsActive)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
+                <rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            Jobs
         </a>
 
         <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="@LinkClass(isReferenceActive)">

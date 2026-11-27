@@ -1,5 +1,6 @@
 ﻿using AITrainersHub.Application.Features.Categories.DTOs;
 using AITrainersHub.Application.Features.Categories.Queries;
+using AITrainersHub.Application.Features.Platform.Queries;
 using AITrainersHub.Application.Interfaces;
 using MediatR;
 namespace AITrainersHub.Application.Features.Categories.Commands
@@ -9,7 +10,12 @@ namespace AITrainersHub.Application.Features.Categories.Commands
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
 
-        public IEnumerable<string> CacheKeys => [nameof(ReadCategoriesQuery)];
+        public HashSet<string> CacheKeySet { get; } = new()
+        {
+            nameof(ReadCategoriesQuery),
+            nameof(ReadPlatformsQuery)
+        };
+        public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public AddCategoryCommands()
         {

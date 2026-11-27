@@ -1,3 +1,4 @@
+using AITrainersHub.Application.Features.Admin.Queries;
 using AITrainersHub.Application.Features.WorkOpportunity.DTOs;
 using AITrainersHub.Application.Features.WorkOpportunity.Queries;
 using AITrainersHub.Application.Interfaces;
@@ -20,7 +21,8 @@ namespace AITrainersHub.Application.Features.WorkOpportunity.Commands
         public HashSet<string> CacheKeySet { get; } = new()
         {
             nameof(ReadWorkOpportunitiesQuery),
-            nameof(ReadPendingWorkOpportunitiesQuery)
+            nameof(ReadPendingWorkOpportunitiesQuery),
+            nameof(ReadModerationBadgeCountsQuery)
         };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 

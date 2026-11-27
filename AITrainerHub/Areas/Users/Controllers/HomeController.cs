@@ -1,5 +1,6 @@
 using AITrainerHub.ViewModels;
 using AITrainersHub.Application.Features.Categories.Queries;
+using AITrainersHub.Application.Features.Jobs.Queries;
 using AITrainersHub.Application.Features.Platform.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,12 @@ namespace AITrainerHub.Areas.Users.Controllers
         {
             var platforms = await _mediator.Send(new ReadPlatformsQuery(), cancellationToken);
             var categories = await _mediator.Send(new ReadCategoriesQuery(), cancellationToken);
+            var latestJobs = await _mediator.Send(
+                new ReadPublicJobsQuery(
+                    sortBy: JobSortBy.Newest,
+                    pageNumber: 1,
+                    pageSize: 6),
+                cancellationToken);
 
             var featured = platforms
                 .Where(platform => platform.Status != PlatformStatus.Closed)
@@ -45,7 +52,9 @@ namespace AITrainerHub.Areas.Users.Controllers
             {
                 FeaturedPlatforms = featured,
                 Categories = categories,
-                TotalPlatforms = platforms.Count
+                LatestJobs = latestJobs.Items,
+                TotalPlatforms = platforms.Count,
+                TotalActiveJobs = latestJobs.Facets.TotalActiveJobsCount
             });
         }
 

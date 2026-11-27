@@ -6,6 +6,59 @@
     var averageRating = platform.Reviews.Count > 0 ? platform.Reviews.Average(review => review.Rating) : 0;
     var filledStars = (int)Math.Round(averageRating, MidpointRounding.AwayFromZero);
     var platformKey = string.IsNullOrWhiteSpace(platform.Slug) ? platform.Id.ToString() : platform.Slug;
+
+    var platformJobsUrl = Url.Action("Details", "Platforms", new { area = "Users", id = platform.Id }) ?? "#";
+    var jobFacets = Model.Jobs.Facets;
+    var platformJobCategories = platform.Categories
+        .Select(category => (Id: category.CategoryId, Name: category.Name))
+        .OrderBy(category => category.Name)
+        .ToList();
+
+    if (platformJobCategories.Count == 0)
+    {
+        platformJobCategories = jobFacets.CategoryCounts
+            .Select(category => (Id: category.CategoryId, Name: category.CategoryName))
+            .OrderBy(category => category.Name)
+            .ToList();
+    }
+
+    var jobsFirstPage = Math.Max(1, Model.JobPage - 2);
+    var jobsLastPage = Math.Min(Model.Jobs.TotalPages, jobsFirstPage + 4);
+
+    if (jobsLastPage - jobsFirstPage < 4)
+    {
+        jobsFirstPage = Math.Max(1, jobsLastPage - 4);
+    }
+
+    var jobPageQuery = new List<string>();
+
+    void AddJobQuery(string name, string? value)
+    {
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            jobPageQuery.Add($"{Uri.EscapeDataString(name)}={Uri.EscapeDataString(value)}");
+        }
+    }
+
+    AddJobQuery("jobSearch", Model.JobSearch);
+    AddJobQuery("jobCategoryId", Model.JobCategoryId?.ToString());
+    AddJobQuery("requiresExperience", Model.RequiresExperience.HasValue
+        ? (Model.RequiresExperience.Value ? "true" : "false")
+        : null);
+    AddJobQuery("language", Model.Language);
+    AddJobQuery("minHourlyRate", Model.MinHourlyRate?.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    AddJobQuery("jobSortBy", Model.JobSortBy.ToString());
+    AddJobQuery("jobPageSize", Model.JobPageSize.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+    string JobPageUrl(int page)
+    {
+        var parts = new List<string>(jobPageQuery)
+        {
+            $"jobPage={page}"
+        };
+
+        return $"{platformJobsUrl}?{string.Join("&", parts)}#jobs";
+    }
 }
 
 <div class="users-page">
@@ -70,6 +123,9 @@
                     <button type="button" class="admin-tab" data-users-tab="opportunities" role="tab" aria-selected="false">
                         Opportunities <span class="admin-tab__count">@Model.RelatedOpportunities.Count</span>
                     </button>
+                    <a href="#jobs" class="admin-tab">
+                        Jobs <span class="admin-tab__count">@Model.Jobs.TotalCount</span>
+                    </a>
                 </div>
 
                 <section class="users-tab-panel" data-users-tab-panel="overview" role="tabpanel">
@@ -328,7 +384,7 @@
                                             <div class="users-review__head">
                                                 <span class="admin-avatar">@DisplayHelpers.Initials(review.ReviewerName)</span>
                                                 <div class="users-review__identity">
-                                                    <strong>@review.ReviewerName</strong>
+                                                    <strong dir="auto">@review.ReviewerName</strong>
                                                     <span class="users-muted">@review.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")</span>
                                                 </div>
                                                 <span class="users-stars" aria-label="@review.Rating out of 5 stars">
@@ -338,7 +394,7 @@
                                                     }
                                                 </span>
                                             </div>
-                                            <p class="users-review__copy">@review.Comment</p>
+                                            <p class="users-review__copy" dir="auto">@review.Comment</p>
                                         </article>
                                     }
                                 </div>
@@ -425,6 +481,221 @@
                     }
                 </section>
             </div>
+
+            <section id="jobs" class="users-platform-jobs" aria-labelledby="platformJobsTitle">
+                <div class="users-section__header">
+                    <div>
+                        <p class="users-hero__eyebrow">Job board</p>
+                        <h2 id="platformJobsTitle" class="users-section__title">Available Jobs on this Platform</h2>
+                        <p class="users-section__lead">
+                            Live roles currently published by @platform.Name. Filters apply only to this platform.
+                        </p>
+                    </div>
+
+                    <span class="admin-badge admin-badge--purple">
+                        @Model.Jobs.TotalCount job@(Model.Jobs.TotalCount == 1 ? "" : "s")
+                    </span>
+                </div>
+
+                <form action="@($"{platformJobsUrl}#jobs")" method="get" class="users-filter-card" role="search">
+                    <div class="users-filter-grid">
+                        <div class="admin-field users-filter-search">
+                            <label for="platformJobSearch" class="admin-label">Search jobs</label>
+                            <input id="platformJobSearch"
+                                   name="jobSearch"
+                                   type="search"
+                                   value="@Model.JobSearch"
+                                   class="admin-input"
+                                   placeholder="Job title, skill, or language"
+                                   autocomplete="off" />
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="platformJobCategory" class="admin-label">Category</label>
+                            <select id="platformJobCategory" name="jobCategoryId" class="admin-select" data-auto-submit>
+                                <option value="">All categories</option>
+                                @foreach (var category in platformJobCategories)
+                                {
+                                    if (Model.JobCategoryId == category.Id)
+                                    {
+                                        <option value="@category.Id" selected>@category.Name</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@category.Id">@category.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="platformJobExperience" class="admin-label">Experience</label>
+                            <select id="platformJobExperience" name="requiresExperience" class="admin-select" data-auto-submit>
+                                <option value="">Any experience level</option>
+                                @if (Model.RequiresExperience == false)
+                                {
+                                    <option value="false" selected>No experience needed</option>
+                                }
+                                else
+                                {
+                                    <option value="false">No experience needed</option>
+                                }
+
+                                @if (Model.RequiresExperience == true)
+                                {
+                                    <option value="true" selected>Experience required</option>
+                                }
+                                else
+                                {
+                                    <option value="true">Experience required</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="platformJobLanguage" class="admin-label">Language</label>
+                            <select id="platformJobLanguage" name="language" class="admin-select" data-auto-submit>
+                                <option value="">Any language</option>
+                                @foreach (var languageOption in JobFilterOptions.Languages)
+                                {
+                                    if (string.Equals(Model.Language, languageOption, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <option value="@languageOption" selected>@languageOption</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@languageOption">@languageOption</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="platformJobMinRate" class="admin-label">Minimum hourly rate</label>
+                            <input id="platformJobMinRate"
+                                   name="minHourlyRate"
+                                   type="number"
+                                   min="0"
+                                   step="1"
+                                   value="@Model.MinHourlyRate"
+                                   class="admin-input"
+                                   placeholder="e.g. 20" />
+                        </div>
+
+                        <div class="admin-field">
+                            <label for="platformJobSort" class="admin-label">Sort by</label>
+                            <select id="platformJobSort" name="jobSortBy" class="admin-select" data-auto-submit>
+                                @foreach (var sortOption in Enum.GetValues<JobSortBy>())
+                                {
+                                    var sortLabel = sortOption switch
+                                    {
+                                        JobSortBy.Newest => "Newest first",
+                                        JobSortBy.Oldest => "Oldest first",
+                                        JobSortBy.MostPopular => "Most popular",
+                                        JobSortBy.HighestPay => "Highest pay",
+                                        _ => sortOption.ToString()
+                                    };
+
+                                    if (Model.JobSortBy == sortOption)
+                                    {
+                                        <option value="@sortOption" selected>@sortLabel</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@sortOption">@sortLabel</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+
+                        <div class="users-filter-actions">
+                            <button type="submit" class="admin-btn admin-btn--primary">Apply filters</button>
+                            @if (Model.HasJobFilters)
+                            {
+                                <a href="@($"{platformJobsUrl}#jobs")" class="admin-btn admin-btn--ghost">Reset filters</a>
+                            }
+                        </div>
+                    </div>
+                </form>
+
+                <div class="users-results-head">
+                    <span>
+                        <span class="admin-badge admin-badge--gray">@jobFacets.TotalActiveJobsCount active jobs across all platforms</span>
+                        <span class="users-results-head__text">@Model.Jobs.TotalCount matching on @platform.Name</span>
+                    </span>
+                </div>
+
+                @if (Model.Jobs.Items.Count == 0)
+                {
+                    <div class="users-empty">
+                        <p>No active jobs on this platform match the current filters.</p>
+                        <a asp-area="Users" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--ghost admin-btn--sm">Browse all jobs</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="users-card-grid users-card-grid--jobs">
+                        @foreach (var job in Model.Jobs.Items)
+                        {
+                            <partial name="_JobCard" model="job" />
+                        }
+                    </div>
+                }
+
+                @if (Model.Jobs.TotalPages > 1)
+                {
+                    <nav class="users-pagination" aria-label="Platform jobs pagination">
+                        <span class="users-pagination__summary">
+                            Showing @Model.Jobs.Items.Count of @Model.Jobs.TotalCount jobs · Page @Model.Jobs.PageNumber of @Model.Jobs.TotalPages
+                        </span>
+
+                        <div class="admin-actions">
+                            @if (Model.Jobs.PageNumber > 1)
+                            {
+                                <a href="@JobPageUrl(Model.Jobs.PageNumber - 1)" class="admin-btn admin-btn--ghost admin-btn--sm">Previous</a>
+                            }
+                            else
+                            {
+                                <span class="admin-btn admin-btn--ghost admin-btn--sm is-disabled" aria-disabled="true">Previous</span>
+                            }
+
+                            @if (jobsFirstPage > 1)
+                            {
+                                <a href="@JobPageUrl(1)" class="admin-btn admin-btn--ghost admin-btn--sm">1</a>
+                                @if (jobsFirstPage > 2)
+                                {
+                                    <span class="users-pagination__ellipsis" aria-hidden="true">…</span>
+                                }
+                            }
+
+                            @for (var page = jobsFirstPage; page <= jobsLastPage; page++)
+                            {
+                                <a href="@JobPageUrl(page)"
+                                   class="admin-btn admin-btn--sm @(page == Model.Jobs.PageNumber ? "admin-btn--primary" : "admin-btn--ghost")"
+                                   aria-current="@(page == Model.Jobs.PageNumber ? "page" : null)">@(page)</a>
+                            }
+
+                            @if (jobsLastPage < Model.Jobs.TotalPages)
+                            {
+                                @if (jobsLastPage < Model.Jobs.TotalPages - 1)
+                                {
+                                    <span class="users-pagination__ellipsis" aria-hidden="true">…</span>
+                                }
+                                <a href="@JobPageUrl(Model.Jobs.TotalPages)" class="admin-btn admin-btn--ghost admin-btn--sm">@Model.Jobs.TotalPages</a>
+                            }
+
+                            @if (Model.Jobs.PageNumber < Model.Jobs.TotalPages)
+                            {
+                                <a href="@JobPageUrl(Model.Jobs.PageNumber + 1)" class="admin-btn admin-btn--ghost admin-btn--sm">Next</a>
+                            }
+                            else
+                            {
+                                <span class="admin-btn admin-btn--ghost admin-btn--sm is-disabled" aria-disabled="true">Next</span>
+                            }
+                        </div>
+                    </nav>
+                }
+            </section>
         </div>
 
         <aside class="users-detail-aside">
@@ -472,8 +743,7 @@
                 </div>
                 <div class="admin-card__body">
                     <p class="users-muted users-aside-copy">
-                        Share an approved video guide or a review of your experience. Contributions are moderated
-                        before they are published.
+                        Share a review of your experience. Contributions are moderated before they are published.
                     </p>
                     <a asp-area="Users" asp-controller="Suggestions" asp-action="Create" class="admin-btn admin-btn--ghost admin-btn--sm users-aside-cta">Suggest a platform</a>
                 </div>

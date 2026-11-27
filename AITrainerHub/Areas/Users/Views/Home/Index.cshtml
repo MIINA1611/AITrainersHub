@@ -37,7 +37,7 @@
         </h1>
 
         <p class="users-landing-hero__lead">
-            Your complete directory for AI training jobs. Compare Outlier, Remotasks and 120+ platforms — payouts, reviews and live status in one place
+            Your complete directory for AI training jobs. Compare @Model.TotalPlatforms verified platforms — including Outlier, DataAnnotation, Mercor and Alignerr — with payouts, reviews and live status in one place
         </p>
 
         <div class="users-landing-hero__actions">
@@ -83,7 +83,7 @@
                 </span>
                 <h3 class="users-feature-card__title">Verified Platforms</h3>
                 <p class="users-feature-card__copy">
-                    Every listing is manually vetted. No scams — only trusted partners like Outlier, Remotasks &amp; Scale AI.
+                    Every listing is manually vetted. No scams — only trusted partners like Outlier, DataAnnotation &amp; Mercor.
                 </p>
             </article>
 
@@ -178,5 +178,51 @@
                 }
             </div>
         }
+    </section>
+
+    <section class="users-landing-section users-landing-jobs" aria-labelledby="jobsTitle">
+        <div class="users-landing-section__head users-landing-section__head--row">
+            <div>
+                <p class="users-landing-directory__eyebrow">Live job board</p>
+                <h2 id="jobsTitle" class="users-landing-section__title">Available AI Training Jobs</h2>
+                <p class="users-landing-section__lead">
+                    @Model.TotalActiveJobs active job@(Model.TotalActiveJobs == 1 ? "" : "s") from verified platforms.
+                    Find a role that matches your skills, language, and experience level.
+                </p>
+            </div>
+
+            <a asp-area="Users" asp-controller="Jobs" asp-action="Index" class="users-section__link">Browse the full jobs board</a>
+        </div>
+
+        @if (Model.LatestJobs.Count == 0)
+        {
+            <div class="users-empty">
+                <p>No live jobs are available yet. New roles are synced from partner platforms throughout the day.</p>
+                <a asp-area="Users" asp-controller="Jobs" asp-action="Index" class="admin-btn admin-btn--ghost admin-btn--sm">Open the jobs board</a>
+            </div>
+        }
+        else
+        {
+            <div class="users-card-grid users-card-grid--jobs">
+                @foreach (var job in Model.LatestJobs)
+                {
+                    <partial name="_JobCard" model="job" />
+                }
+            </div>
+        }
+
+        <div class="users-jobs-cta">
+            <div class="users-jobs-cta__copy">
+                <strong>@Model.TotalActiveJobs open role@(Model.TotalActiveJobs == 1 ? "" : "s")</strong>
+                <span>Filter by platform, category, pay, language, or experience level.</span>
+            </div>
+            <a asp-area="Users" asp-controller="Jobs" asp-action="Index" class="users-landing-btn users-landing-btn--primary">
+                View All Jobs
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
     </section>
 </div>

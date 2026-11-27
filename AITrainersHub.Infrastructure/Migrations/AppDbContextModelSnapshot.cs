@@ -231,6 +231,143 @@ namespace AITrainersHub.Infrastructure.Migrations
                     b.ToTable("Countries", (string)null);
                 });
 
+            modelBuilder.Entity("AITrainersHub.Domain.Models.DailySiteStat", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TotalJobApplyClicks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalPageViews")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UniqueVisitorsCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date")
+                        .IsUnique();
+
+                    b.ToTable("DailySiteStats", (string)null);
+                });
+
+            modelBuilder.Entity("AITrainersHub.Domain.Models.Job", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ApplyClicksCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("ApplyUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("DescriptionAr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DescriptionEn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExternalJobId")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTime?>("LastSyncedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<decimal?>("MaxHourlyRate")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("PayRange")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("PlatformId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("PostedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequiredSkills")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("RequiresExperience")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SourceProvider")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("SummaryAr")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("SummaryEn")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("SupportedLanguages")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("TitleAr")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("TitleEn")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("ViewsCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId", "IsActive");
+
+                    b.HasIndex("IsActive", "PostedAt");
+
+                    b.HasIndex("PlatformId", "ExternalJobId")
+                        .IsUnique()
+                        .HasFilter("[ExternalJobId] IS NOT NULL");
+
+                    b.HasIndex("PlatformId", "IsActive");
+
+                    b.HasIndex("RequiresExperience", "IsActive");
+
+                    b.ToTable("Jobs", (string)null);
+                });
+
             modelBuilder.Entity("AITrainersHub.Domain.Models.OnboardingStep", b =>
                 {
                     b.Property<Guid>("Id")
@@ -315,6 +452,17 @@ namespace AITrainersHub.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("JobBoardIdentifier")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("JobBoardProvider")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("LastJobsSyncedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -535,6 +683,40 @@ namespace AITrainersHub.Infrastructure.Migrations
                     b.ToTable("VideoGuides", (string)null);
                 });
 
+            modelBuilder.Entity("AITrainersHub.Domain.Models.VisitorActivityLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<byte>("EventType")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("PlatformId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("VisitorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformId");
+
+                    b.HasIndex("JobId", "EventType", "CreatedAt");
+
+                    b.HasIndex("VisitorHash", "EventType", "CreatedAt");
+
+                    b.ToTable("VisitorActivityLogs", (string)null);
+                });
+
             modelBuilder.Entity("AITrainersHub.Domain.Models.WorkOpportunity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -692,6 +874,25 @@ namespace AITrainersHub.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("AITrainersHub.Domain.Models.Job", b =>
+                {
+                    b.HasOne("AITrainersHub.Domain.Models.Category", "Category")
+                        .WithMany("Jobs")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AITrainersHub.Domain.Models.Platform", "Platform")
+                        .WithMany("Jobs")
+                        .HasForeignKey("PlatformId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Platform");
+                });
+
             modelBuilder.Entity("AITrainersHub.Domain.Models.OnboardingStep", b =>
                 {
                     b.HasOne("AITrainersHub.Domain.Models.Platform", "Platform")
@@ -792,6 +993,23 @@ namespace AITrainersHub.Infrastructure.Migrations
                     b.Navigation("Platform");
                 });
 
+            modelBuilder.Entity("AITrainersHub.Domain.Models.VisitorActivityLog", b =>
+                {
+                    b.HasOne("AITrainersHub.Domain.Models.Job", "Job")
+                        .WithMany("ActivityLogs")
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("AITrainersHub.Domain.Models.Platform", "Platform")
+                        .WithMany()
+                        .HasForeignKey("PlatformId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Job");
+
+                    b.Navigation("Platform");
+                });
+
             modelBuilder.Entity("AITrainersHub.Domain.Models.WorkOpportunity", b =>
                 {
                     b.HasOne("AITrainersHub.Domain.Models.ApplicationUser", "Leader")
@@ -864,12 +1082,19 @@ namespace AITrainersHub.Infrastructure.Migrations
 
             modelBuilder.Entity("AITrainersHub.Domain.Models.Category", b =>
                 {
+                    b.Navigation("Jobs");
+
                     b.Navigation("PlatformCategories");
                 });
 
             modelBuilder.Entity("AITrainersHub.Domain.Models.Country", b =>
                 {
                     b.Navigation("PlatformCountries");
+                });
+
+            modelBuilder.Entity("AITrainersHub.Domain.Models.Job", b =>
+                {
+                    b.Navigation("ActivityLogs");
                 });
 
             modelBuilder.Entity("AITrainersHub.Domain.Models.PaymentMethod", b =>
@@ -879,6 +1104,8 @@ namespace AITrainersHub.Infrastructure.Migrations
 
             modelBuilder.Entity("AITrainersHub.Domain.Models.Platform", b =>
                 {
+                    b.Navigation("Jobs");
+
                     b.Navigation("OnboardingSteps");
 
                     b.Navigation("PlatformCategories");

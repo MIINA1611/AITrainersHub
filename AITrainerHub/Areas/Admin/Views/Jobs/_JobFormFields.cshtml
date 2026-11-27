@@ -1,0 +1,168 @@
+@model AdminJobFormViewModel
+@if (Model.IsEdit)
+{
+    <input type="hidden" asp-for="Form.Id" />
+}
+
+@if (Model.IsEdit)
+{
+    <div class="admin-alert admin-alert--info admin-job-sync-note" role="status">
+        <strong>Sync metadata:</strong>
+        This job belongs to <strong>@(Model.ExistingPlatformName ?? "the selected platform")</strong>.
+        @if (Model.LastSyncedAt.HasValue)
+        {
+            <span>Last synchronized @Model.LastSyncedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm") local time.</span>
+        }
+        else
+        {
+            <span>This job has not been synchronized from an external board.</span>
+        }
+        Manual edits are preserved until the next sync refreshes synced fields.
+    </div>
+}
+
+<div class="admin-grid admin-grid--2">
+    <div class="admin-field">
+        <label asp-for="Form.PlatformId" class="admin-label">Platform</label>
+        <select asp-for="Form.PlatformId"
+                asp-items="@(new SelectList(Model.Platforms, nameof(PlatformListResponse.Id), nameof(PlatformListResponse.Name)))"
+                class="admin-select">
+            <option value="">Select a platform</option>
+        </select>
+        <span asp-validation-for="Form.PlatformId" class="field-validation-error"></span>
+    </div>
+
+    <div class="admin-field">
+        <label asp-for="Form.CategoryId" class="admin-label">Category</label>
+        <select asp-for="Form.CategoryId"
+                asp-items="@(new SelectList(Model.Categories, nameof(CategoryListResponse.Id), nameof(CategoryListResponse.Name)))"
+                class="admin-select">
+            <option value="">Select a category</option>
+        </select>
+        <span asp-validation-for="Form.CategoryId" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="admin-grid admin-grid--2">
+    <div class="admin-field">
+        <label asp-for="Form.TitleEn" class="admin-label">English title</label>
+        <input asp-for="Form.TitleEn" class="admin-input" autocomplete="off" />
+        <span asp-validation-for="Form.TitleEn" class="field-validation-error"></span>
+    </div>
+
+    <div class="admin-field">
+        <label asp-for="Form.TitleAr" class="admin-label">Arabic title (optional)</label>
+        <input asp-for="Form.TitleAr" class="admin-input" dir="rtl" autocomplete="off" />
+        <span asp-validation-for="Form.TitleAr" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="admin-grid admin-grid--2">
+    <div class="admin-field">
+        <label asp-for="Form.SummaryEn" class="admin-label">English summary (optional)</label>
+        <textarea asp-for="Form.SummaryEn" class="admin-textarea admin-textarea--sm" rows="2"></textarea>
+        <span asp-validation-for="Form.SummaryEn" class="field-validation-error"></span>
+    </div>
+
+    <div class="admin-field">
+        <label asp-for="Form.SummaryAr" class="admin-label">Arabic summary (optional)</label>
+        <textarea asp-for="Form.SummaryAr" class="admin-textarea admin-textarea--sm" dir="rtl" rows="2"></textarea>
+        <span asp-validation-for="Form.SummaryAr" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="admin-field">
+    <label asp-for="Form.DescriptionEn" class="admin-label">English description</label>
+    <textarea asp-for="Form.DescriptionEn" class="admin-textarea admin-textarea--tall" dir="ltr" rows="8"></textarea>
+    <span asp-validation-for="Form.DescriptionEn" class="field-validation-error"></span>
+</div>
+
+<div class="admin-field">
+    <label asp-for="Form.DescriptionAr" class="admin-label">Arabic description (optional)</label>
+    <textarea asp-for="Form.DescriptionAr" class="admin-textarea admin-textarea--tall" dir="rtl" rows="6"></textarea>
+    <span asp-validation-for="Form.DescriptionAr" class="field-validation-error"></span>
+</div>
+
+<div class="admin-grid admin-grid--2">
+    <div class="admin-field">
+        <label asp-for="Form.Location" class="admin-label">Location</label>
+        <input asp-for="Form.Location" class="admin-input" placeholder="Remote / Worldwide" autocomplete="off" />
+        <span asp-validation-for="Form.Location" class="field-validation-error"></span>
+    </div>
+
+    <div class="admin-field">
+        <label asp-for="Form.ApplyUrl" class="admin-label">Apply URL</label>
+        <input asp-for="Form.ApplyUrl" class="admin-input admin-ltr" placeholder="https://example.com/jobs/123/apply" autocomplete="off" />
+        <span asp-validation-for="Form.ApplyUrl" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="admin-grid admin-grid--3">
+    <div class="admin-field">
+        <label asp-for="Form.PayRange" class="admin-label">Pay range label (optional)</label>
+        <input asp-for="Form.PayRange" class="admin-input" placeholder="$20 - $35 / hour" autocomplete="off" />
+        <span asp-validation-for="Form.PayRange" class="field-validation-error"></span>
+    </div>
+
+    <div class="admin-field">
+        <label asp-for="Form.MaxHourlyRate" class="admin-label">Maximum hourly rate (USD)</label>
+        <input asp-for="Form.MaxHourlyRate" class="admin-input" type="number" min="0" step="0.01" placeholder="35" />
+        <span asp-validation-for="Form.MaxHourlyRate" class="field-validation-error"></span>
+    </div>
+
+    <div class="admin-field">
+        <label asp-for="Form.PostedAt" class="admin-label">Posted at (UTC)</label>
+        <input asp-for="Form.PostedAt" class="admin-input admin-ltr" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+        <span asp-validation-for="Form.PostedAt" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="admin-grid admin-grid--2">
+    <div class="admin-field">
+        <label asp-for="Form.RequiredSkills" class="admin-label">Required skills (optional)</label>
+        <input asp-for="Form.RequiredSkills" class="admin-input" placeholder="Data labeling, Python, Quality review" autocomplete="off" />
+        <span class="admin-help">Separate values with commas, semicolons, or pipes.</span>
+        <span asp-validation-for="Form.RequiredSkills" class="field-validation-error"></span>
+    </div>
+
+    <div class="admin-field">
+        <label asp-for="Form.SupportedLanguages" class="admin-label">Supported languages (optional)</label>
+        <input asp-for="Form.SupportedLanguages" class="admin-input" placeholder="English, Arabic, French" autocomplete="off" />
+        <span class="admin-help">Separate values with commas, semicolons, or pipes.</span>
+        <span asp-validation-for="Form.SupportedLanguages" class="field-validation-error"></span>
+    </div>
+</div>
+
+<div class="admin-grid admin-grid--4 admin-job-flags">
+    <label class="admin-check">
+        <input asp-for="Form.RequiresExperience" type="checkbox" />
+        Requires experience
+    </label>
+
+    <label class="admin-check">
+        <input asp-for="Form.IsActive" type="checkbox" />
+        Job is active on the public board
+    </label>
+</div>
+
+<div class="admin-grid admin-grid--2">
+    <div class="admin-field">
+        <label asp-for="Form.ExternalJobId" class="admin-label">External job id (optional)</label>
+        <input asp-for="Form.ExternalJobId" class="admin-input admin-ltr" autocomplete="off" />
+        <span class="admin-help">Leave empty for jobs created manually. Synced jobs keep their provider id.</span>
+        <span asp-validation-for="Form.ExternalJobId" class="field-validation-error"></span>
+    </div>
+
+    <div class="admin-field">
+        <label asp-for="Form.SourceProvider" class="admin-label">Source provider (optional)</label>
+        <select asp-for="Form.SourceProvider" class="admin-select">
+            <option value="">Manual entry / not synchronized</option>
+            @foreach (var provider in Model.SourceProviders)
+            {
+                <option value="@provider">@provider</option>
+            }
+        </select>
+        <span class="admin-help">Select the provider that supplied this job, or leave it manual.</span>
+        <span asp-validation-for="Form.SourceProvider" class="field-validation-error"></span>
+    </div>
+</div>

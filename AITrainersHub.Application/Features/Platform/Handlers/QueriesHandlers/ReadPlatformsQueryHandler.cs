@@ -43,6 +43,7 @@ namespace AITrainersHub.Application.Features.Platform.Handlers.QueriesHandlers
             }
 
             return await query
+                .AsSplitQuery()
                 .OrderBy(p => p.Name)
                 .Select(p => new PlatformListResponse
                 {
@@ -53,6 +54,9 @@ namespace AITrainersHub.Application.Features.Platform.Handlers.QueriesHandlers
                     DescriptionEn = p.DescriptionEn,
                     WebsiteUrl = p.WebsiteUrl,
                     ReferralLink = p.ReferralLink,
+                    JobBoardProvider = p.JobBoardProvider,
+                    JobBoardIdentifier = p.JobBoardIdentifier,
+                    LastJobsSyncedAt = p.LastJobsSyncedAt,
                     Status = p.Status,
                     CreatedAt = p.CreatedAt,
                     Categories = p.PlatformCategories

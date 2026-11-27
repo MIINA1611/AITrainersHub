@@ -37,6 +37,9 @@ namespace AITrainerHub.ViewModels
         public string Slug { get; set; } = string.Empty;
         public PlatformStatus Status { get; set; }
         public string Categories { get; set; } = string.Empty;
+        public string? JobBoardProvider { get; set; }
+        public string? JobBoardIdentifier { get; set; }
+        public DateTime? LastJobsSyncedAt { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }

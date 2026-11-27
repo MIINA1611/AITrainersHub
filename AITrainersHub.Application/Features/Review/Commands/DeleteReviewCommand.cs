@@ -1,3 +1,4 @@
+using AITrainersHub.Application.Features.Admin.Queries;
 using AITrainersHub.Application.Features.Review.Queries;
 using AITrainersHub.Application.Interfaces;
 using MediatR;
@@ -11,7 +12,7 @@ namespace AITrainersHub.Application.Features.Review.Commands
     {
         public Guid Id { get; set; }
 
-        public HashSet<string> CacheKeySet { get; } = new();
+        public HashSet<string> CacheKeySet { get; } = new() { nameof(ReadModerationBadgeCountsQuery) };
         public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public DeleteReviewCommand()

@@ -27,10 +27,7 @@
         </div>
 
         <div>
-            <div class="flex items-center justify-between mb-2">
-                <label asp-for="Input.Password" class="auth-label mb-0">Password</label>
-                <a id="forgot-password" asp-page="./ForgotPassword" class="auth-link text-xs">Forgot password?</a>
-            </div>
+            <label asp-for="Input.Password" class="auth-label">Password</label>
             <div class="relative">
                 <input asp-for="Input.Password" class="auth-input pr-10" autocomplete="current-password" aria-required="true" placeholder="Password" />
                 <button type="button"

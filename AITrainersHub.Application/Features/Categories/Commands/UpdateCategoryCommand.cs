@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using AITrainersHub.Application.Features.Categories.DTOs;
 using AITrainersHub.Application.Features.Categories.Queries;
+using AITrainersHub.Application.Features.Platform.Queries;
 using AITrainersHub.Application.Interfaces;
 using MediatR;
 
@@ -15,7 +16,13 @@ namespace AITrainersHub.Application.Features.Categories.Commands
         public Guid Id { get; set; }
         public string? Name { get; set; }
         public string? Description { get; set; }
-        public IEnumerable<string> CacheKeys => [nameof(ReadCategoriesQuery), $"{nameof(ReadCategoryById)}_{Id}"];
+
+        public HashSet<string> CacheKeySet { get; } = new()
+        {
+            nameof(ReadCategoriesQuery),
+            nameof(ReadPlatformsQuery)
+        };
+        public IEnumerable<string> CacheKeys => CacheKeySet;
 
         public UpdateCategoryCommand()
         {
@@ -26,6 +33,7 @@ namespace AITrainersHub.Application.Features.Categories.Commands
             Id = id;
             Name = name;
             Description = description;
+            CacheKeySet.Add($"{nameof(ReadCategoryById)}_{id}");
         }
     }
 }

@@ -1,0 +1,65 @@
+@model string
+@{
+    var normalized = (Model ?? string.Empty)
+        .Replace("\r\n", "\n")
+        .Replace('\r', '\n');
+    var lines = normalized.Split('\n');
+    var blocks = new List<(bool IsBullet, List<string> Lines)>();
+    (bool IsBullet, List<string> Lines)? current = null;
+
+    foreach (var rawLine in lines)
+    {
+        var line = rawLine.Trim();
+
+        if (line.Length == 0)
+        {
+            current = null;
+            continue;
+        }
+
+        var isBullet = line.StartsWith("• ", StringComparison.Ordinal) || line == "•";
+
+        if (isBullet)
+        {
+            line = line.Length > 1 ? line[2..].Trim() : string.Empty;
+
+            if (line.Length == 0)
+            {
+                continue;
+            }
+        }
+
+        if (!current.HasValue || current.Value.IsBullet != isBullet)
+        {
+            current = (isBullet, new List<string>());
+            blocks.Add(current.Value);
+        }
+
+        current.Value.Lines.Add(line);
+    }
+}
+
+@if (blocks.Count == 0)
+{
+    <p class="users-job-description__paragraph">No description is available for this role.</p>
+}
+else
+{
+    foreach (var block in blocks)
+    {
+        if (block.IsBullet)
+        {
+            <ul class="users-job-description__list">
+                @foreach (var item in block.Lines)
+                {
+                    <li>@item</li>
+                }
+            </ul>
+        }
+        else
+        {
+            var paragraph = string.Join(" ", block.Lines);
+            <p class="users-job-description__paragraph">@paragraph</p>
+        }
+    }
+}

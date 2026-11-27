@@ -7,7 +7,7 @@
         public string? Description { get; set; }
         public ICollection<PlatformCategory> PlatformCategories { get; set; } = new List<PlatformCategory>();
 
-
+        public ICollection<Job> Jobs { get; set; } = new List<Job>();
         public Category()
         {
             

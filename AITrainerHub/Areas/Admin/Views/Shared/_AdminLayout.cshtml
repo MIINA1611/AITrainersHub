@@ -2,10 +2,7 @@
 @using AITrainersHub.Domain.Models
 @using AITrainerHub.Presentation
 @using MediatR
-@using AITrainersHub.Application.Features.PlatformSuggestion.Queries
-@using AITrainersHub.Application.Features.Review.Queries
-@using AITrainersHub.Application.Features.VideoGuide.Queries
-@using AITrainersHub.Application.Features.WorkOpportunity.Queries
+@using AITrainersHub.Application.Features.Admin.Queries
 @inject UserManager<ApplicationUser> UserManager
 @inject IMediator Mediator
 @{
@@ -17,19 +14,11 @@
 
     ViewData["AdminDisplayName"] = displayName;
 
-    var pendingSuggestions = await Mediator.Send(new ReadPlatformSuggestionsQuery(false));
-    var pendingVideoGuides = await Mediator.Send(new ReadPendingVideoGuidesQuery());
-    var pendingReviews = await Mediator.Send(new ReadPendingReviewsQuery());
-    var pendingOpportunities = await Mediator.Send(new ReadPendingWorkOpportunitiesQuery());
-
-    ViewData["PendingTotal"] =
-        pendingSuggestions.Count +
-        pendingVideoGuides.Count +
-        pendingReviews.Count +
-        pendingOpportunities.Count;
+    var moderationCounts = await Mediator.Send(new ReadModerationBadgeCountsQuery());
+    ViewData["PendingTotal"] = moderationCounts.Total;
 }
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

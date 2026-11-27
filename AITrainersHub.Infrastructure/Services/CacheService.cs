@@ -2,7 +2,7 @@
 using AITrainersHub.Application.Interfaces;
 using Microsoft.Extensions.Caching.Distributed;
 
-namespace AITrainersHub.Infrastructure.Implementation
+namespace AITrainersHub.Infrastructure.Services
 {
     public class CacheService(IDistributedCache distributedCache) : ICacheService
     {

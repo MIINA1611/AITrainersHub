@@ -23,7 +23,7 @@ namespace AITrainersHub.Application.PipelineBehavior
                 return await next();
             }
 
-            // 2. البحث في Redis أولاً
+            // 2. البحث في الـ distributed cache أولاً
             var cachedResponse = await cacheService.GetAsync<TResponse>(
                 cacheableQuery.CacheKey,
                 cancellationToken);
@@ -33,10 +33,10 @@ namespace AITrainersHub.Application.PipelineBehavior
                 return cachedResponse;
             }
 
-            // 3. في حال عدم وجود البيانات في Redis، نفذ الـ Handler لجلبها من قاعدة البيانات
+            // 3. في حال عدم وجود البيانات في الـ distributed cache، نفذ الـ Handler لجلبها من قاعدة البيانات
             var response = await next();
 
-            // 4. حفظ النتيجة في Redis للطلبات القادمة
+            // 4. حفظ النتيجة في الـ distributed cache للطلبات القادمة
             if (response is not null)
             {
                 await cacheService.SetAsync(

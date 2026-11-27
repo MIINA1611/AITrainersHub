@@ -37,7 +37,9 @@ namespace AITrainersHub.Application.Features.Platform.Handlers.CommandsHandlers
                 request.DescriptionEn,
                 request.WebsiteUrl,
                 request.ReferralLink,
-                request.Status);
+                request.Status,
+                request.JobBoardProvider,
+                request.JobBoardIdentifier);
 
             context.Platforms.Update(platform);
             await context.SaveChangesAsync(cancellationToken);
@@ -58,6 +60,9 @@ namespace AITrainersHub.Application.Features.Platform.Handlers.CommandsHandlers
             DescriptionEn = platform.DescriptionEn,
             WebsiteUrl = platform.WebsiteUrl,
             ReferralLink = platform.ReferralLink,
+            JobBoardProvider = platform.JobBoardProvider,
+            JobBoardIdentifier = platform.JobBoardIdentifier,
+            LastJobsSyncedAt = platform.LastJobsSyncedAt,
             Status = platform.Status,
             CreatedAt = platform.CreatedAt
         };

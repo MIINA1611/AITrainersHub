@@ -1,0 +1,25 @@
+@page
+@model LockoutModel
+@{
+    ViewData["Title"] = "Account Locked";
+    ViewData["AuthOverlay"] = "Too many failed sign-in attempts. Please try again later.";
+}
+
+<div class="space-y-6 text-center">
+    <div class="mx-auto w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/20 grid place-items-center text-amber-400">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+    </div>
+
+    <div>
+        <h1 class="auth-h1">Account temporarily locked</h1>
+        <p class="auth-sub">
+            Too many failed sign-in attempts were made. For your security, this account is locked
+            for 15 minutes. Please try again later or contact an administrator if you need help.
+        </p>
+    </div>
+
+    <a asp-page="./Login" class="auth-btn">Back to sign in</a>
+</div>
